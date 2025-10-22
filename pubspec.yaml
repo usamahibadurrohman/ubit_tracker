@@ -1,0 +1,49 @@
+name: ubittracker
+description: "A new Flutter project."
+publish_to: "none"
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.3 <4.0.0" # Menggunakan rentang versi yang lebih aman
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Daftar package Anda
+  animated_text_kit: ^4.2.2
+  cupertino_icons: ^1.0.8
+  glossy: ^0.0.5
+  supabase: ^2.9.0
+  supabase_flutter: ^2.10.3
+  flutter_native_splash: ^2.4.6
+  # Saya hapus 'emoji' karena tidak ada di file Anda, tambahkan lagi jika perlu
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.13.1
+
+# Bagian konfigurasi Flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+
+# ================================================================
+flutter_native_splash:
+  color: "#2B2D42"
+  image: assets/images/logoercom.png
+
+
+  android_fill: false
+  ios_fill: false
+# ================================================================
+
+flutter_launcher_icons:
+  android: "launcher_icon" 
+  ios: true # Menggunakan ikon untuk iOS
+  image_path: "launcher_icon/logo_ubit.png" # <-- PASTIKAN PATH INI BENAR
+  min_sdk_android: 21 # (Opsional) Sesuaikan jika perlu
