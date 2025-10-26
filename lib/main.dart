@@ -35,7 +35,7 @@ class _MyAppState extends State<MyApp> {
 
   void changeTheme(ThemeMode themeMode) {
     if (_themeMode != themeMode) {
-          setState(() {
+      setState(() {
         _themeMode = themeMode;
       });
     }
@@ -49,354 +49,124 @@ class _MyAppState extends State<MyApp> {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: _themeMode,
-      home: LoginPage(
-        changeTheme: changeTheme,
-      ),
+      home: Authhandler(changeTheme: changeTheme),
     );
   }
 }
-// class Authhandler extends StatefulWidget {
-//   final Function(ThemeMode) changeTheme;
-//   const Authhandler({super.key, required this.changeTheme});
 
-//   @override
-//   State<Authhandler> createState() => _AuthhandlerState();
-// }
+class Authhandler extends StatefulWidget {
+  final Function(ThemeMode) changeTheme;
+  const Authhandler({super.key, required this.changeTheme});
 
-// class _AuthhandlerState extends State<Authhandler> {
-//   User? _user;
-//   bool isLoadingProfile = true;
-//   String _initialUsername = 'Pengguna';
-//   String initialEmail = '';
+  @override
+  State<Authhandler> createState() => _AuthhandlerState();
+}
 
-//   @override
-//   void initState() {
-//     super.initState();
-//     _checkinitialSession();
+class _AuthhandlerState extends State<Authhandler> {
+  User? _user;
+  bool _isLoadingProfile = true;
+  String _initialUsername = 'Pengguna';
+  String _initialEmail = '';
 
-//     supabase.auth.onAuthStateChange.listen(data)
-//   }
+  StreamSubscription? _authStateSubscription;
 
-//   @override
-//   Widget build(BuildContext context) {
-//     return const Placeholder();
-//   }
-// }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkInitialSession();
+    });
 
-// class AuthPage extends StatefulWidget {
-//   final Function(ThemeMode) changeTheme;
-//   const AuthPage({super.key, required this.changeTheme});
+    _authStateSubscription = supabase.auth.onAuthStateChange.listen((data) {
+      final Session? session = data.session;
+      _fetchUserProfile(session?.user);
+    });
+  }
 
-//   @override
-//   State<AuthPage> createState() => _AuthPageState();
-// }
+  @override
+  void dispose() {
+    _authStateSubscription?.cancel();
+    super.dispose();
+  }
 
-// class _AuthPageState extends State<AuthPage> {
-//   bool isLogin = true;
+  Future<void> _checkInitialSession() async {
+    await Future.delayed(Duration.zero);
+    final session = supabase.auth.currentSession;
+    _fetchUserProfile(session?.user);
+  }
 
-//   // controller untuk form login
-//   final TextEditingController usernameController = TextEditingController();
-//   final TextEditingController emailController = TextEditingController();
-//   final TextEditingController passwordController = TextEditingController();
-//   bool isSecure = true;
+  Future<void> _fetchUserProfile(User? user) async {
+    if (!mounted) return;
+    final bool userChanged = (_user?.id != user?.id);
 
-//   void toggleAuthMode(bool newIsLoginValue) {
-//     setState(() {
-//       isLogin = newIsLoginValue;
-//     });
-//   }
+    if (userChanged) {
+      setState(() {
+        _isLoadingProfile = true;
+      });
+    }
 
-//   @override
-//   void dispose() {
-//     usernameController.dispose();
-//     emailController.dispose();
-//     passwordController.dispose();
-//     super.dispose();
-//   }
+    if (user != null) {
+      try {
+        final profileResponse = await supabase
+            .from('profiles')
+            .select('username, theme_preference')
+            .eq('id', user.id)
+            .single();
 
-//   @override
-//   Widget build(BuildContext context) {
-//     final theme = Theme.of(context);
-//     return Scaffold(
-//       body: Container(
-//         decoration: const BoxDecoration(
-//           image: DecorationImage(
-//             image: AssetImage("assets/images/background.png"),
-//             fit: BoxFit.cover,
-//           ),
-//         ),
-//         child: Center(
-//           child: SingleChildScrollView(
-//             child: SafeArea(
-//               child: Container(
-//                 constraints: const BoxConstraints(maxWidth: 500),
-//                 padding: const EdgeInsets.all(24),
-//                 child: Column(
-//                   mainAxisAlignment: MainAxisAlignment.start,
-//                   children: [
-//                     SizedBox(
-//                       height: 40,
-//                       child: AnimatedTextKit(
-//                         key: ValueKey<bool>(isLogin),
-//                         animatedTexts: [
-//                           TyperAnimatedText(
-//                             isLogin ? "Welcome Back" : "Create An Account",
-//                             textStyle: theme.textTheme.headlineMedium
-//                                 ?.copyWith(fontWeight: FontWeight.bold),
-//                             speed: const Duration(milliseconds: 120),
-//                           ),
-//                         ],
-//                         totalRepeatCount: 1,
-//                         isRepeatingAnimation: false,
-//                       ),
-//                     ),
-//                     const SizedBox(height: 40),
-//                     CustomToggleBar(isLogin: isLogin, onToggle: toggleAuthMode),
-//                     const SizedBox(height: 40),
-//                     if (!isLogin)
-//                       TextField(
-//                         controller: usernameController,
-//                         style: TextStyle(color: theme.colorScheme.onSurface),
-//                         decoration: InputDecoration(
-//                           labelText: "Username",
-//                           labelStyle:
-//                               TextStyle(color: theme.colorScheme.onSurface),
-//                           filled: true,
-//                           fillColor: theme.colorScheme.surface.withOpacity(0.1),
-//                           border: const OutlineInputBorder(
-//                             borderRadius: BorderRadius.all(Radius.circular(12)),
-//                             borderSide: BorderSide.none,
-//                           ),
-//                         ),
-//                       ),
-//                     if (!isLogin) const SizedBox(height: 16),
-//                     TextField(
-//                       controller: emailController,
-//                       style: TextStyle(color: theme.colorScheme.onSurface),
-//                       decoration: InputDecoration(
-//                         labelText: "Email",
-//                         labelStyle:
-//                             TextStyle(color: theme.colorScheme.onSurface),
-//                         filled: true,
-//                         fillColor: theme.colorScheme.surface.withOpacity(0.1),
-//                         border: const OutlineInputBorder(
-//                           borderRadius: BorderRadius.all(Radius.circular(12)),
-//                           borderSide: BorderSide.none,
-//                         ),
-//                       ),
-//                     ),
-//                     const SizedBox(height: 16),
-//                     TextField(
-//                       obscureText: isSecure ? true : false,
-//                       controller: passwordController,
-//                       style: TextStyle(color: theme.colorScheme.onSurface),
-//                       decoration: InputDecoration(
-//                         labelText: "Password",
-//                         labelStyle: TextStyle(
-//                             color:
-//                                 theme.colorScheme.onSurface.withOpacity(0.7)),
-//                         filled: true,
-//                         fillColor: theme.colorScheme.surface.withOpacity(0.1),
-//                         border: const OutlineInputBorder(
-//                           borderRadius: BorderRadius.all(Radius.circular(12)),
-//                           borderSide: BorderSide.none,
-//                         ),
-//                         suffixIcon: IconButton(
-//                             onPressed: () {
-//                               setState(() {
-//                                 isSecure = !isSecure;
-//                               });
-//                             },
-//                             icon: isSecure == true
-//                                 ? const Icon(Icons.visibility_off)
-//                                 : const Icon(Icons.visibility)),
-//                       ),
-//                     ),
-//                     const SizedBox(height: 40),
-//                     SizedBox(
-//                       width: double.infinity,
-//                       child: ElevatedButton(
-//                         onPressed: () {
-//                           final username = isLogin
-//                               ? emailController.text
-//                               : usernameController.text;
-//                           final email = emailController.text.trim();
-//                           final password = passwordController.text;
-//                           String usernameToPass;
-//                           bool canNavigate = false;
+        final username = profileResponse['username'] as String ?? "Pengguna";
+        final themePref = profileResponse['theme_preference'] as String?;
+        final initialThemeMode =
+            (themePref == 'light') ? ThemeMode.light : ThemeMode.dark;
 
-//                           if (isLogin) {
-//                             canNavigate = email.isNotEmpty &&
-//                                 password.isNotEmpty &&
-//                                 email.contains("@");
+        widget.changeTheme(initialThemeMode);
 
-//                             // proses username dari email
-//                             if (canNavigate) {
-//                               usernameToPass = email.split("@")[0];
-//                             } else {
-//                               usernameToPass = '';
-//                             }
-//                           } else {
-//                             // validasi untuk register
-//                             usernameToPass = usernameController.text.trim();
-//                             canNavigate = usernameToPass.isNotEmpty &&
-//                                 email.isNotEmpty &&
-//                                 email.contains("@");
-//                           }
+        if (mounted) {
+          setState(() {
+            _user = user;
+            _initialUsername = username;
+            _initialEmail = user?.email ?? '';
+            _isLoadingProfile = false;
+          });
+        }
+      } catch (e) {
+        print("AuthHandler: Error Fetching profile: $e");
+        if (mounted) {
+          setState(() {
+            _user = null;
+            _isLoadingProfile;
+          });
+        }
+        await supabase.auth.signOut().catchError((singOutError) {
+          print(
+              "AuthHandler: Eror signin out after profile fetch failure: $singOutError");
+        });
+      }
+    } else {
+      if (mounted) {
+        setState(() {
+          _user = null;
+          _isLoadingProfile = false;
+        });
+      }
+    }
+  }
 
-//                           if (canNavigate) {
-//                             Navigator.pushReplacement(
-//                               context,
-//                               MaterialPageRoute(
-//                                   builder: (context) => MainLayout(
-//                                       changeTheme: widget.changeTheme,
-//                                       textUsername: usernameToPass,
-//                                       textEmail: email)),
-//                             );
-//                           } else {
-//                             ScaffoldMessenger.of(context).showSnackBar(
-//                               const SnackBar(
-//                                 content: Text(
-//                                   "Harap isi semua field dengan benar.",
-//                                 ),
-//                               ),
-//                             );
-//                           }
-//                         },
-//                         style: ElevatedButton.styleFrom(
-//                           backgroundColor: theme.colorScheme.primary,
-//                           padding: const EdgeInsets.symmetric(vertical: 16),
-//                           shape: RoundedRectangleBorder(
-//                             borderRadius: BorderRadius.circular(12),
-//                           ),
-//                         ),
-//                         child: Text(
-//                           isLogin ? "LOGIN" : "REGISTER",
-//                           style: const TextStyle(
-//                             color: Colors.white,
-//                             fontSize: 16,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                     const SizedBox(
-//                       height: 12,
-//                     ),
-//                     TextButton(
-//                         onPressed: () {
-//                           Navigator.push(
-//                               context,
-//                               MaterialPageRoute(
-//                                   builder: (context) =>
-//                                       const LupaPasswordPage()));
-//                         },
-//                         child: const Text("Lupa Password"))
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-// // custom toogle bar
-// class CustomToggleBar extends StatelessWidget {
-//   final bool isLogin;
-//   final Function(bool) onToggle;
-
-//   const CustomToggleBar({
-//     super.key,
-//     required this.isLogin,
-//     required this.onToggle,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final theme = Theme.of(context);
-//     return LayoutBuilder(
-//       builder: (context, constraints) {
-//         double availableWidth = constraints.maxWidth;
-
-//         double toggleWidth = availableWidth * 0.7;
-
-//         return Container(
-//           width: toggleWidth * 0.7,
-//           height: 50,
-//           decoration: BoxDecoration(
-//             color: theme.scaffoldBackgroundColor,
-//             borderRadius: BorderRadius.circular(18),
-//             boxShadow: [
-//               BoxShadow(
-//                 color: Colors.black.withOpacity(0.4),
-//                 spreadRadius: 1,
-//                 blurRadius: 10,
-//                 offset: const Offset(0, 4),
-//               ),
-//             ],
-//           ),
-//           child: Stack(
-//             children: [
-//               AnimatedPositioned(
-//                 duration: const Duration(milliseconds: 460),
-//                 curve: Curves.easeOut,
-//                 left: isLogin ? 0 : (toggleWidth * 0.7) / 2,
-//                 right: isLogin ? (toggleWidth * 0.7) / 2 : 0,
-//                 top: 0,
-//                 bottom: 0,
-//                 child: Container(
-//                   decoration: BoxDecoration(
-//                     color: theme.colorScheme.primary,
-//                     borderRadius: BorderRadius.circular(18),
-//                   ),
-//                 ),
-//               ),
-//               Row(
-//                 mainAxisAlignment: MainAxisAlignment.spaceAround,
-//                 children: [
-//                   Expanded(
-//                     child: GestureDetector(
-//                       behavior: HitTestBehavior.opaque,
-//                       onTap: () => onToggle(true),
-//                       child: Center(
-//                         child: Text(
-//                           "Login",
-//                           style: TextStyle(
-//                             color: isLogin
-//                                 ? theme.colorScheme.onPrimary
-//                                 : theme.colorScheme.onSurface,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                   ),
-//                   Expanded(
-//                     child: GestureDetector(
-//                       behavior: HitTestBehavior.opaque,
-//                       onTap: () => onToggle(false),
-//                       child: Center(
-//                         child: Text(
-//                           "Register",
-//                           style: TextStyle(
-//                             color: !isLogin
-//                                 ? theme.colorScheme.onPrimary
-//                                 : theme.colorScheme.onSurface,
-//                             fontWeight: FontWeight.bold,
-//                           ),
-//                         ),
-//                       ),
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//             ],
-//           ),
-//         );
-//       },
-//     );
-//   }
-// }
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoadingProfile) {
+      return const Scaffold(
+        body: Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
+    }
+    if (_user != null) {
+      return MainLayout(
+          textUsername: _initialUsername,
+          textEmail: _initialEmail,
+          changeTheme: widget.changeTheme);
+    } else {
+      return LoginPage(changeTheme: widget.changeTheme);
+    }
+  }
+}

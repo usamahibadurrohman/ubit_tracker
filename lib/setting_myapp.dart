@@ -15,7 +15,7 @@ class SettingMyappPage extends StatefulWidget {
 class _SettingMyappPageState extends State<SettingMyappPage> {
   bool _isLoading = false;
 
-  Future<void> _updateThemePreference(ThemeMode mode) async{
+  Future<void> _updateThemePreference(ThemeMode mode) async {
     setState(() {
       _isLoading = true;
     });
@@ -26,26 +26,24 @@ class _SettingMyappPageState extends State<SettingMyappPage> {
 
       final updateData = {'theme_preference': themeString};
 
-      await supabase
-        .from('profiles')
-        .update(updateData)
-        .eq('id', userId);
+      await supabase.from('profiles').update(updateData).eq('id', userId);
 
       if (mounted) {
         widget.changeTheme(mode);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text("Tema berhasil diubah menjadi ${themeString == 'dark'? "gelap": "Terang"}"),
+          content: Text(
+              "Tema berhasil diubah menjadi ${themeString == 'dark' ? "gelap" : "Terang"}"),
           backgroundColor: AppTheme.successColor,
         ));
       }
-    }catch (e) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text("Gagal Menyimpanpreferensi tema: ${e.toString()}"),
           backgroundColor: AppTheme.destrctiveColor,
         ));
       }
-    }finally {
+    } finally {
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -57,8 +55,9 @@ class _SettingMyappPageState extends State<SettingMyappPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final currenMode = theme.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
-    return  Scaffold(
+    final currenMode =
+        theme.brightness == Brightness.dark ? ThemeMode.dark : ThemeMode.light;
+    return Scaffold(
       appBar: AppBar(
         title: const Text("Pengaturan"),
       ),
@@ -71,40 +70,48 @@ class _SettingMyappPageState extends State<SettingMyappPage> {
               "Tema aplikasi",
               style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 16,),
-            if (_isLoading) 
-              const Center(child: CircularProgressIndicator(),)
+            const SizedBox(
+              height: 16,
+            ),
+            if (_isLoading)
+              const Center(
+                child: CircularProgressIndicator(),
+              )
             else
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : () => _updateThemePreference(ThemeMode.light),
+                      onPressed: _isLoading
+                          ? null
+                          : () => _updateThemePreference(ThemeMode.light),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: currenMode == ThemeMode.light
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surface,
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.surface,
                         foregroundColor: currenMode == ThemeMode.light
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surface, 
-
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.onSurface,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       child: const Text("Terang"),
                     ),
                   ),
-                  const SizedBox(width: 16,),
-                                    Expanded(
+                  const SizedBox(
+                    width: 16,
+                  ),
+                  Expanded(
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : () => _updateThemePreference(ThemeMode.dark),
+                      onPressed: _isLoading
+                          ? null
+                          : () => _updateThemePreference(ThemeMode.dark),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: currenMode == ThemeMode.dark
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surface,
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.surface,
                         foregroundColor: currenMode == ThemeMode.dark
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surface, 
-
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.onSurface,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       child: const Text("Gelap"),
@@ -118,13 +125,6 @@ class _SettingMyappPageState extends State<SettingMyappPage> {
     );
   }
 }
-
-
-
-
-
-
-
 
 // import 'package:flutter/material.dart';
 

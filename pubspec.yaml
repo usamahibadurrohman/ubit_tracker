@@ -5,20 +5,18 @@ publish_to: "none"
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.3.3 <4.0.0" # Menggunakan rentang versi yang lebih aman
+  sdk: ">=3.3.3 <4.0.0" 
 
 dependencies:
   flutter:
     sdk: flutter
 
-  # Daftar package Anda
   animated_text_kit: ^4.2.2
   cupertino_icons: ^1.0.8
   glossy: ^0.0.5
   supabase: ^2.9.0
   supabase_flutter: ^2.10.3
   flutter_native_splash: ^2.4.6
-  # Saya hapus 'emoji' karena tidak ada di file Anda, tambahkan lagi jika perlu
 
 dev_dependencies:
   flutter_test:

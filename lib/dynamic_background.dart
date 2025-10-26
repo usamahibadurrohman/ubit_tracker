@@ -28,6 +28,11 @@ class DynamicBackground extends StatelessWidget {
           left: -50,
           child: _BackgorundShape(size: 300, color: color),
         ),
+        Positioned(
+          bottom: -80,
+          right: -35,
+          child: _BackgorundShape(size: 200, color: color),
+        )
       ],
     );
   }

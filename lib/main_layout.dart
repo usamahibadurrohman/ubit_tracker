@@ -234,10 +234,14 @@ class _MainLayoutState extends State<MainLayout> {
           );
         });
     if (shouldLogout == true) {
-      Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-              builder: (context) => LoginPage(changeTheme: widget.changeTheme)),
-          (Route<dynamic> route) => false);
+      try {
+        await supabase.auth.signOut();
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Gagal logout: ${e.toString()}"),
+          backgroundColor: AppTheme.destrctiveColor,
+        ));
+      }
     }
   }
 

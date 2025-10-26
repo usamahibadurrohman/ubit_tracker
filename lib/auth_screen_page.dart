@@ -1,9 +1,9 @@
 // auth_screen_page.dart
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubittracker/lupa_password.dart';
 import 'dynamic_background.dart';
 import 'main.dart';
-import 'main_layout.dart';
 import 'app_theme.dart';
 
 class LoginPage extends StatefulWidget {
@@ -38,7 +38,7 @@ class _LoginPageState extends State<LoginPage> {
           backgroundColor: AppTheme.destrctiveColor,
         ));
       }
-      return; // Hentikan fungsi
+      return;
     }
 
     setState(() {
@@ -46,38 +46,32 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await supabase.auth
-          .signInWithPassword(email: email, password: password);
-
-      if (response.user != null && mounted) {
-        final userId = response.user!.id;
-
-        final profileResponse = await supabase
-            .from('profiles')
-            .select('username')
-            .eq('id', userId)
-            .single();
-
-        final username = profileResponse['username'] as String? ?? 'Pengguna';
-
-        Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(
-              builder: (context) => MainLayout(
-                    changeTheme: widget.changeTheme,
-                    textUsername: username,
-                    textEmail: email,
-                  )),
-          (route) => false,
-        );
+      await supabase.auth.signInWithPassword(
+          email: email,
+          password:
+              password); // disini kan, tapi disini dari tadi sudah ada email dan password
+    } on AuthException catch (e) {
+      if (mounted) {
+        String errorMessage = "Login gagal: Email atau password salah";
+        if (e.message.contains('Email not confirmed')) {
+          errorMessage =
+              "Akun belum aktif, silahkan cek email untuk verifikasi";
+        } else if (e.message.contains('Invalid login credentials')) {
+          errorMessage = "Login gagal: email atau password salah";
+        }
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: AppTheme.destrctiveColor,
+        ));
       }
     } catch (e) {
       if (mounted) {
-        String errorMessage = "Login Gagal: Email Atau Password salah.";
-
+        String errorMessage = "Terjadi kesalahan.";
         if (e.toString().contains('SocketException') ||
-            e.toString().contains('HandshakeExceptio')) {
-          errorMessage = "Koneksi Internet bermasalah. Silahkan coba lagi.";
+            e.toString().contains('HandshakeException')) {
+          errorMessage = "Koneksi Internet bermasalah. Silahkan coba lagi";
+        } else {
+          errorMessage = "Terjadi kesalahan ${e.toString()}";
         }
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(errorMessage),
@@ -114,24 +108,19 @@ class _LoginPageState extends State<LoginPage> {
                       const SizedBox(
                         height: 40,
                       ),
-                      Text(
-                        "Selamat Datang kembali",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.bold,
-                            color: theme.colorScheme.primary),
-                      ),
+                      Text("Selamat Datang kembali",
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.bold,
+                              color: theme.colorScheme.onSurface)),
                       const SizedBox(
                         height: 8,
                       ),
-                      Text(
-                        "Login Untuk Melanjutkan kebiasaan baikmu!",
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color:
-                                theme.colorScheme.onSurface.withOpacity(0.8)),
-                      ),
+                      Text("Login Untuk Melanjutkan kebiasaan baikmu!",
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurface
+                                  .withOpacity(0.8))),
                       const SizedBox(
                         height: 40,
                       ),
@@ -140,10 +129,30 @@ class _LoginPageState extends State<LoginPage> {
                       TextField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: "Email",
-                          prefixIcon: Icon(Icons.email_outlined),
-                        ),
+                        style: TextStyle(color: theme.colorScheme.onSurface),
+                        decoration: InputDecoration(
+                            labelText: "Email",
+                            prefixIcon: Icon(
+                              Icons.email_outlined,
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7),
+                            ),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.3))),
+                            enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.3))),
+                            focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.3)))),
+                        enabled: !_isLoading,
                       ),
                       const SizedBox(
                         height: 16,
@@ -153,41 +162,68 @@ class _LoginPageState extends State<LoginPage> {
                       TextField(
                         controller: _passwordController,
                         obscureText: _isSecure,
+                        style: TextStyle(color: theme.colorScheme.onSurface),
                         decoration: InputDecoration(
                             labelText: "Password",
-                            prefixIcon: const Icon(Icons.lock_outline),
+                            labelStyle: TextStyle(
+                                color: theme.colorScheme.onSurface
+                                    .withOpacity(0.7)),
+                            prefixIcon: Icon(Icons.lock_outline,
+                                color: theme.colorScheme.onSurface
+                                    .withOpacity(0.7)),
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.3))),
+                            enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.3))),
+                            focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                    color: theme.colorScheme.primary)),
                             suffixIcon: IconButton(
+                              color:
+                                  theme.colorScheme.onSurface.withOpacity(0.7),
                               onPressed: () =>
                                   setState(() => _isSecure = !_isSecure),
                               icon: Icon(_isSecure
                                   ? Icons.visibility_off
                                   : Icons.visibility),
                             )),
+                        enabled: !_isLoading,
+                      ),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                            onPressed: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) =>
+                                          const LupaPasswordPage()));
+                            },
+                            child: const Text(
+                              "Lupa Password",
+                              style: TextStyle(color: Colors.blueAccent),
+                            )),
                       ),
                       const SizedBox(
-                        height: 40,
+                        height: 12,
                       ),
-                      TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) =>
-                                        const LupaPasswordPage()));
-                          },
-                          child: const Text(
-                            "Lupa Password",
-                            style: TextStyle(color: Colors.blueAccent),
-                          )),
-                          const SizedBox(height: 12,),
                       // Login Button
                       ElevatedButton(
                         // Jika sedang loading, tombol tidak bisa ditekan. Jika tidak, jalankan _handleLogin
                         onPressed: _isLoading ? null : _handleLogin,
 
                         style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                        ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12))),
 
                         // Jika sedang loading, tampilkan ikon berputar. Jika tidak, tampilkan teks
                         child: _isLoading
